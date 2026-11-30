@@ -28,11 +28,6 @@ echo.
 echo Installing npm dependencies...
 call npm install
 
-REM Install Capacitor packages
-echo.
-echo Installing Capacitor...
-call npm install @capacitor/core @capacitor/cli @capacitor/android
-
 REM Build the web app
 echo.
 echo Building web app...

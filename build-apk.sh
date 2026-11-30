@@ -19,17 +19,20 @@ if ! command -v java &> /dev/null; then
     echo "❌ Java is not installed. Please install JDK 21+"
     exit 1
 fi
+
+# Check Java version
+JAVA_VERSION=$(java -version 2>&1 | head -n 1 | cut -d'"' -f2 | cut -d'.' -f1)
+if [ "$JAVA_VERSION" -lt 21 ] 2>/dev/null; then
+    echo "❌ Java 21+ is required. Current version: $JAVA_VERSION"
+    echo "   Please install JDK 21+ from https://adoptium.net/"
+    exit 1
+fi
 echo "✅ Java $(java -version 2>&1 | head -1)"
 
 # Install dependencies
 echo ""
 echo "Installing npm dependencies..."
 npm install
-
-# Install Capacitor packages
-echo ""
-echo "Installing Capacitor..."
-npm install @capacitor/core @capacitor/cli @capacitor/android
 
 # Build the web app
 echo ""
@@ -41,11 +44,6 @@ if [ ! -d "android" ]; then
     echo ""
     echo "Adding Android platform..."
     npx cap add android
-    
-    # Configure for Java 21
-    echo "Configuring for Java 21..."
-    sed -i.bak 's/JavaVersion.VERSION_17/JavaVersion.VERSION_21/g' android/app/build.gradle 2>/dev/null || true
-    sed -i.bak 's/JavaVersion.VERSION_[0-9]*/JavaVersion.VERSION_21/g' android/app/build.gradle 2>/dev/null || true
 fi
 
 # Sync assets

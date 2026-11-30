@@ -73,11 +73,20 @@ The APK will be at: `android/app/build/outputs/apk/release/app-release.apk`
 ```bash
 # After steps 1-6 above:
 cd android
-./gradlew assembleRelease
+./gradlew assembleDebug
 
 # APK will be at:
-# android/app/build/outputs/apk/release/app-release.apk
+# android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+#### Automated GitHub Actions Build
+
+The easiest way to get an APK is through GitHub Actions:
+
+1. Push this repo to GitHub
+2. Go to the **Actions** tab
+3. The "Build APK" workflow runs automatically on every push to `main`
+4. Download the APK from the workflow artifacts or from **Releases**
 
 ### Option 3: GitHub Actions (Automated APK)
 
@@ -214,9 +223,21 @@ npm run typecheck
 
 ## Troubleshooting
 
-### "invalid source release: 21" Error
+### GitHub Actions Build Fails
 
-If you see this error during the Gradle build:
+If the GitHub Actions workflow fails:
+
+1. Check the **Actions** tab for the error log
+2. Common issues:
+   - **Java version**: The workflow uses Java 21 automatically
+   - **npm install fails**: Try deleting `package-lock.json` and pushing again
+   - **Gradle build fails**: Check if Capacitor version is compatible
+
+### Local Build Issues
+
+#### "invalid source release: 21" Error
+
+If you see this error when building locally:
 ```
 error: invalid source release: 21
 ```
@@ -227,7 +248,7 @@ This means your Java version is too old. Capacitor 6+ requires **Java 21**. Fix:
 2. Set `JAVA_HOME` to point to JDK 21
 3. Re-run the build
 
-### "flatDir" Warning
+#### "flatDir" Warning
 
 The `flatDir` warning is harmless and can be ignored. It's a standard Capacitor configuration.
 

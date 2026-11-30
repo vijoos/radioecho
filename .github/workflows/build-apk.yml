@@ -19,59 +19,59 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
-      - name: Setup Java JDK
+      - name: Setup Java JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Verify Java version
+        run: |
+          java -version
+          echo "JAVA_HOME=$JAVA_HOME"
+          javac -version
+
+      - name: Install all dependencies (including Capacitor)
+        run: npm install
 
       - name: Build web app
         run: npm run build
 
-      - name: Install Capacitor
-        run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-
       - name: Add Android platform
-        run: npx cap add android
-
-      - name: Set JAVA_HOME for Gradle
-        run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> $GITHUB_ENV
-
-      - name: Configure Android for Java 21
         run: |
-          # Ensure app/build.gradle uses Java 21
-          sed -i 's/JavaVersion.VERSION_17/JavaVersion.VERSION_21/g' android/app/build.gradle || true
-          sed -i 's/sourceCompatibility JavaVersion.VERSION_[0-9]*/sourceCompatibility JavaVersion.VERSION_21/g' android/app/build.gradle || true
-          sed -i 's/targetCompatibility JavaVersion.VERSION_[0-9]*/targetCompatibility JavaVersion.VERSION_21/g' android/app/build.gradle || true
-          # Add to gradle.properties
-          echo "org.gradle.java.home=$JAVA_HOME_21_X64" >> android/gradle.properties || true
+          # Remove android directory if it exists from a previous failed run
+          rm -rf android
+          npx cap add android
 
-      - name: Sync web assets
+      - name: Sync web assets to Android
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Build Debug APK
         working-directory: ./android
         run: |
           chmod +x gradlew
-          export JAVA_HOME=$JAVA_HOME_21_X64
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Verify APK exists
+        run: |
+          if [ ! -f "android/app/build/outputs/apk/debug/app-debug.apk" ]; then
+            echo "❌ APK file not found!"
+            exit 1
+          fi
+          echo "✅ APK built successfully"
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: RadioEchoes-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      - name: Create Release (on push to main)
+      - name: Create GitHub Release
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           files: android/app/build/outputs/apk/debug/app-debug.apk
           tag_name: v${{ github.run_number }}

@@ -7,20 +7,6 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https'
   },
-  android: {
-    buildOptions: {
-      releaseType: 'APK',
-    },
-    // Java 21 required by Capacitor 6+
-    allowMixedContent: true,
-  },
-  plugins: {
-    SplashScreen: {
-      launchShowDuration: 2000,
-      backgroundColor: '#1a1a2e',
-      showSpinner: false,
-    },
-  },
 };
 
 export default config;
