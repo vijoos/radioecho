@@ -25,7 +25,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Install dependencies
         run: npm ci
@@ -40,6 +40,18 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Set JAVA_HOME for Gradle
+        run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> $GITHUB_ENV
+
+      - name: Configure Android for Java 21
+        run: |
+          # Ensure app/build.gradle uses Java 21
+          sed -i 's/JavaVersion.VERSION_17/JavaVersion.VERSION_21/g' android/app/build.gradle || true
+          sed -i 's/sourceCompatibility JavaVersion.VERSION_[0-9]*/sourceCompatibility JavaVersion.VERSION_21/g' android/app/build.gradle || true
+          sed -i 's/targetCompatibility JavaVersion.VERSION_[0-9]*/targetCompatibility JavaVersion.VERSION_21/g' android/app/build.gradle || true
+          # Add to gradle.properties
+          echo "org.gradle.java.home=$JAVA_HOME_21_X64" >> android/gradle.properties || true
+
       - name: Sync web assets
         run: npx cap sync android
 
@@ -47,6 +59,7 @@ jobs:
         working-directory: ./android
         run: |
           chmod +x gradlew
+          export JAVA_HOME=$JAVA_HOME_21_X64
           ./gradlew assembleDebug
 
       - name: Upload APK

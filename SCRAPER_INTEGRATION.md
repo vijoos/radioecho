@@ -299,3 +299,9 @@ const playEpisode = (episode: Episode) => {
 - Host your API on a VPS, Railway, Render, or similar
 - Update the app's API base URL to point to your server
 - Rebuild and deploy the app
+
+## Build Requirements
+
+- **Java JDK 21+** is required to build the Android APK (Capacitor 6+ requirement)
+- If building locally, ensure `JAVA_HOME` points to a JDK 21 installation
+- The GitHub Actions workflow automatically uses Java 21

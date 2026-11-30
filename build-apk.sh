@@ -16,7 +16,7 @@ fi
 echo "✅ Node.js $(node -v)"
 
 if ! command -v java &> /dev/null; then
-    echo "❌ Java is not installed. Please install JDK 17+"
+    echo "❌ Java is not installed. Please install JDK 21+"
     exit 1
 fi
 echo "✅ Java $(java -version 2>&1 | head -1)"
@@ -41,6 +41,11 @@ if [ ! -d "android" ]; then
     echo ""
     echo "Adding Android platform..."
     npx cap add android
+    
+    # Configure for Java 21
+    echo "Configuring for Java 21..."
+    sed -i.bak 's/JavaVersion.VERSION_17/JavaVersion.VERSION_21/g' android/app/build.gradle 2>/dev/null || true
+    sed -i.bak 's/JavaVersion.VERSION_[0-9]*/JavaVersion.VERSION_21/g' android/app/build.gradle 2>/dev/null || true
 fi
 
 # Sync assets

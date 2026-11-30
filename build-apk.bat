@@ -18,7 +18,7 @@ echo ✅ Node.js found
 
 where java >nul 2>nul
 if %ERRORLEVEL% neq 0 (
-    echo ❌ Java is not installed. Please install JDK 17+
+    echo ❌ Java is not installed. Please install JDK 21+
     exit /b 1
 )
 echo ✅ Java found

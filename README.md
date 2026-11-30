@@ -28,7 +28,7 @@ A Progressive Web App (PWA) for [RadioEchoes.com](https://radioechoes.com) - the
 
 - Node.js 18+ and npm
 - Android Studio (for building APK)
-- Java JDK 17+
+- Java JDK 21+ (required by Capacitor 6+)
 
 #### Steps to Build APK
 
@@ -211,6 +211,25 @@ npm run typecheck
 - **Capacitor** - Native Android wrapper
 - **Lucide React** - Icons
 - **PWA** - Progressive Web App support
+
+## Troubleshooting
+
+### "invalid source release: 21" Error
+
+If you see this error during the Gradle build:
+```
+error: invalid source release: 21
+```
+
+This means your Java version is too old. Capacitor 6+ requires **Java 21**. Fix:
+
+1. Install JDK 21: `sudo apt install openjdk-21-jdk` (Ubuntu) or download from [Adoptium](https://adoptium.net/)
+2. Set `JAVA_HOME` to point to JDK 21
+3. Re-run the build
+
+### "flatDir" Warning
+
+The `flatDir` warning is harmless and can be ignored. It's a standard Capacitor configuration.
 
 ## License
 
