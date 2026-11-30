@@ -46,6 +46,42 @@ if [ ! -d "android" ]; then
     npx cap add android
 fi
 
+# Fix Kotlin stdlib duplicate classes
+echo ""
+echo "Applying Kotlin stdlib fix..."
+
+# Check if fix already applied
+if ! grep -q "kotlin-stdlib:1.9.24" android/app/build.gradle 2>/dev/null; then
+    cat >> android/app/build.gradle << 'EOF'
+
+    // Fix Kotlin stdlib duplicate class conflicts
+    configurations.all {
+        resolutionStrategy {
+            force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+        }
+    }
+EOF
+
+    cat >> android/build.gradle << 'EOF'
+
+    // Fix Kotlin stdlib duplicate class conflicts across all modules
+    subprojects {
+        configurations.all {
+            resolutionStrategy {
+                force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+                force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+                force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+            }
+        }
+    }
+EOF
+    echo "✅ Kotlin stdlib fix applied"
+else
+    echo "✅ Kotlin stdlib fix already present"
+fi
+
 # Sync assets
 echo ""
 echo "Syncing web assets to Android..."

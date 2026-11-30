@@ -40,9 +40,43 @@ jobs:
 
       - name: Add Android platform
         run: |
-          # Remove android directory if it exists from a previous failed run
           rm -rf android
           npx cap add android
+
+      - name: Fix Kotlin stdlib duplicate classes
+        run: |
+          # Fix the well-known Kotlin stdlib duplicate class issue
+          # Since Kotlin 1.8, jdk7/jdk8 modules are merged into kotlin-stdlib
+          # We need to exclude the old separate modules and force a consistent version
+          
+          cat >> android/app/build.gradle << 'EOF'
+
+          // Fix Kotlin stdlib duplicate class conflicts
+          configurations.all {
+              resolutionStrategy {
+                  force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+              }
+          }
+          EOF
+
+          # Also add to the root build.gradle to cover all modules
+          cat >> android/build.gradle << 'EOF'
+
+          // Fix Kotlin stdlib duplicate class conflicts across all modules
+          subprojects {
+              configurations.all {
+                  resolutionStrategy {
+                      force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+                  }
+              }
+          }
+          EOF
+
+          echo "✅ Kotlin stdlib fix applied"
 
       - name: Sync web assets to Android
         run: npx cap sync android

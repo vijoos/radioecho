@@ -40,6 +40,36 @@ if not exist "android" (
     call npx cap add android
 )
 
+REM Fix Kotlin stdlib duplicate classes
+echo.
+echo Applying Kotlin stdlib fix...
+findstr /C:"kotlin-stdlib:1.9.24" android\app\build.gradle >nul 2>nul
+if %ERRORLEVEL% neq 0 (
+    echo. >> android\app\build.gradle
+    echo configurations.all { >> android\app\build.gradle
+    echo     resolutionStrategy { >> android\app\build.gradle
+    echo         force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24' >> android\app\build.gradle
+    echo         force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24' >> android\app\build.gradle
+    echo         force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24' >> android\app\build.gradle
+    echo     } >> android\app\build.gradle
+    echo } >> android\app\build.gradle
+    
+    echo. >> android\build.gradle
+    echo subprojects { >> android\build.gradle
+    echo     configurations.all { >> android\build.gradle
+    echo         resolutionStrategy { >> android\build.gradle
+    echo             force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24' >> android\build.gradle
+    echo             force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24' >> android\build.gradle
+    echo             force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24' >> android\build.gradle
+    echo         } >> android\build.gradle
+    echo     } >> android\build.gradle
+    echo } >> android\build.gradle
+    
+    echo ✅ Kotlin stdlib fix applied
+) else (
+    echo ✅ Kotlin stdlib fix already present
+)
+
 REM Sync assets
 echo.
 echo Syncing web assets to Android...

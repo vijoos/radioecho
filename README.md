@@ -233,6 +233,20 @@ If the GitHub Actions workflow fails:
    - **npm install fails**: Try deleting `package-lock.json` and pushing again
    - **Gradle build fails**: Check if Capacitor version is compatible
 
+### "Duplicate class kotlin.collections.jdk8" Error
+
+This is a Kotlin stdlib version conflict. Since Kotlin 1.8, the `kotlin-stdlib-jdk7` and `kotlin-stdlib-jdk8` modules were merged into the main `kotlin-stdlib`. The fix is automatically applied by the GitHub Actions workflow and the `build-apk.sh` script. It adds this to `android/app/build.gradle`:
+
+```gradle
+configurations.all {
+    resolutionStrategy {
+        force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+    }
+}
+```
+
 ### Local Build Issues
 
 #### "invalid source release: 21" Error
